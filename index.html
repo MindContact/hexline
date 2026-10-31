@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hexline</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%230d1117'/><path d='M3 4h10M3 8h6M3 12h10' stroke='%23ffa657' stroke-width='2'/></svg>">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header id="top">
+    <div class="brand">HEX<span>LINE</span></div>
+    <div class="group">
+      <button id="btn-new" title="New song">New</button>
+      <button id="btn-songs" title="Songs kept in this browser">Songs…</button>
+      <button id="btn-open" title="Open a .hxl file">Open…</button>
+      <button id="btn-save" title="Save to file">Save</button>
+      <button id="btn-save-as" title="Save to a new file">Save as…</button>
+      <button id="btn-wav" title="Render the song to a WAV file">WAV</button>
+    </div>
+    <div class="group">
+      <button id="btn-play" title="Play song from cursor (Enter)">▶ Song</button>
+      <button id="btn-play-pattern" title="Loop current pattern (Shift+Enter)">⟳ Pattern</button>
+      <button id="btn-stop" title="Stop (Space)">■ Stop</button>
+      <button id="btn-panic" title="Panic: silence everything now (Shift+Esc, MIDI CC 120/123)">Panic</button>
+      <button id="btn-edit" class="toggle" title="Edit mode (Space when stopped)">● Edit</button>
+      <button id="btn-follow" class="toggle" title="Cursor follows playback">Follow</button>
+      <button id="btn-mixer" title="Send effects and master chain">Mixer</button>
+      <button id="btn-midi" title="MIDI input and mappings">MIDI</button>
+      <button id="btn-map" class="toggle" title="MIDI map: click a control, then move a controller">Map</button>
+    </div>
+    <div class="group readout">
+      <span>Oct <b id="octave">4</b></span>
+      <span>Step <b id="step">1</b></span>
+      <label>Vol <input id="master" type="range" min="0" max="1" step="0.01" value="0.5"></label>
+    </div>
+    <div id="fx-help"></div>
+    <div id="status"></div>
+  </header>
+
+  <main>
+    <aside id="left">
+      <section>
+        <h2>Song</h2>
+        <label class="row"><span>Title</span><input id="song-title" type="text"></label>
+        <label class="row"><span>Author</span><input id="song-author" type="text"></label>
+        <label class="row"><span>BPM</span><input id="song-bpm" type="number" min="32" max="255"></label>
+        <label class="row"><span>Speed</span><input id="song-speed" type="number" min="1" max="31"></label>
+      </section>
+      <section class="grow">
+        <h2>Orders <small>pos · pattern</small></h2>
+        <ol id="orders" class="list"></ol>
+        <div class="buttons">
+          <button id="btn-order-ins" title="Insert position after this one">Ins</button>
+          <button id="btn-order-del" title="Delete position">Del</button>
+          <button id="btn-order-dec" title="Previous pattern number">−</button>
+          <button id="btn-order-inc" title="Next pattern number">+</button>
+        </div>
+        <div class="buttons">
+          <button id="btn-pattern-new" title="Empty pattern at this position">New pat</button>
+          <button id="btn-pattern-clone" title="Copy of this pattern at this position">Clone pat</button>
+        </div>
+        <label class="row"><span>Rows</span><input id="pattern-rows" type="number" min="1" max="256"></label>
+        <label class="row"><span>Restart</span><input id="song-restart" type="number" min="0" max="255"></label>
+      </section>
+      <section>
+        <h2 id="track-label">Track</h2>
+        <label class="row"><span>Name</span><input id="track-name" type="text"></label>
+        <label class="row"><span>SID chip</span><select id="track-model"><option value="6581">SID 6581</option><option value="8580">SID 8580</option></select></label>
+        <div id="track-mix"></div>
+        <div class="buttons">
+          <button id="btn-track-add" title="Add a track">+ Track</button>
+          <button id="btn-track-del" title="Remove the cursor's track">− Track</button>
+        </div>
+      </section>
+    </aside>
+
+    <div id="center"><canvas id="pattern"></canvas></div>
+
+    <aside id="right">
+      <section>
+        <h2>Instruments</h2>
+        <ol id="instruments" class="list"></ol>
+        <div class="buttons">
+          <button id="btn-inst-clone">Clone</button>
+          <button id="btn-inst-del">Delete</button>
+        </div>
+      </section>
+      <section id="instrument-editor" class="grow"></section>
+    </aside>
+  </main>
+
+  <footer>
+    <span><kbd>Space</kbd> edit/stop</span>
+    <span><kbd>Enter</kbd> play · <kbd>Shift+Enter</kbd> pattern</span>
+    <span><kbd>Z</kbd>…<kbd>M</kbd> <kbd>Q</kbd>…<kbd>P</kbd> notes · <kbd>1</kbd> off</span>
+    <span><kbd>Ctrl+↑↓</kbd> octave · <kbd>Ctrl+←→</kbd> instrument</span>
+    <span><kbd>−</kbd><kbd>=</kbd> step · <kbd>[</kbd><kbd>]</kbd> order</span>
+    <span><kbd>Shift+arrows</kbd> select · <kbd>Ctrl+C X V</kbd> · <kbd>Ctrl+Shift+arrows</kbd> transpose</span>
+    <span><kbd>Ctrl+I</kbd> interpolate</span>
+    <span><kbd>Shift+Esc</kbd> panic</span>
+    <span><kbd>Ctrl+Z Y</kbd> undo/redo</span>
+  </footer>
+
+  <dialog id="mixer"></dialog>
+  <dialog id="midi-dialog"></dialog>
+
+  <dialog id="songs-dialog">
+    <h2>Songs in this browser</h2>
+    <ul id="songs-list"></ul>
+    <h2>Demo songs</h2>
+    <p class="hint">Opening a demo adds a copy to your songs; edit it freely.</p>
+    <ul id="demos-list"></ul>
+    <button id="songs-close">Close</button>
+  </dialog>
+
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>

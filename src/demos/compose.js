@@ -1,0 +1,88 @@
+// Helpers for writing demo songs in code. A track's lines are cell strings
+// as the pattern editor shows them ('C-4 01 40 H47'), '' for empty rows.
+
+import { createSong, createTrack, patternFromText } from '../engine/song.js';
+import { DEVICES, createInstrument, createEffect } from '../devices/index.js';
+
+const hex2 = (n) => n.toString(16).toUpperCase().padStart(2, '0');
+
+// An instrument from a device preset by name, with overrides.
+export function preset(device, name, overrides = {}) {
+  const def = DEVICES[device];
+  const p = (def.presets ? def.presets() : []).find((x) => x.name === name) || {};
+  return { ...createInstrument(device, name), ...p, ...overrides, device };
+}
+
+// Drum-machine style: 'x' hit, 'o' soft hit, 'g' ghost, '.' rest; the
+// pattern repeats to fill `rows`.
+export function hits(rows, pattern, note, inst, { soft = 0x20, ghost = 0x10 } = {}) {
+  const lines = new Array(rows).fill('');
+  const p = pattern.replace(/\s+/g, '');
+  for (let r = 0; r < rows; r++) {
+    const c = p[r % p.length];
+    if (c === 'x') lines[r] = `${note} ${hex2(inst)}`;
+    else if (c === 'o') lines[r] = `${note} ${hex2(inst)} ${hex2(soft)}`;
+    else if (c === 'g') lines[r] = `${note} ${hex2(inst)} ${hex2(ghost)}`;
+  }
+  return lines;
+}
+
+// Notes at rows: [[row, 'A-2'], [row, '==='], [row, 'C-3', '..', 'H47']].
+// The instrument is written on every note.
+export function notes(rows, list, inst) {
+  const lines = new Array(rows).fill('');
+  for (const [row, note, vol = '..', fx = '...'] of list) {
+    if (row >= rows) continue;
+    const i = note === '===' ? '..' : hex2(inst);
+    lines[row] = `${note} ${i} ${vol} ${fx}`.replace(/( \.\.\.?)+$/, '');
+  }
+  return lines;
+}
+
+// A note sequence from a compact string, one token per step of `step`
+// rows: 'A-2 . A-3 = C-3' ('.' rest, '=' note off, '-' hold the previous).
+export function line(rows, text, inst, step = 1, offset = 0) {
+  const list = [];
+  text.trim().split(/\s+/).forEach((tok, k) => {
+    const row = offset + k * step;
+    if (tok === '.' || tok === '-') return;
+    list.push([row, tok === '=' ? '===' : tok]);
+  });
+  return notes(rows, list, inst);
+}
+
+// Repeats a list of lines to `rows`.
+export function repeat(rows, lines) {
+  return Array.from({ length: rows }, (_, r) => lines[r % lines.length] || '');
+}
+
+// Sets an effect column value on every non-empty row of `lines` (or on the
+// rows given), keeping what is there.
+export function withFx(lines, fx, rows = null) {
+  return lines.map((l, r) => {
+    if (rows ? !rows.includes(r) : !l) return l;
+    const parts = (l || '... .. ..').split(' ');
+    while (parts.length < 3) parts.push('..');
+    parts[3] = fx;
+    return parts.join(' ');
+  });
+}
+
+// A whole song. tracks: [{ name, pan, sends: [reverb, delay], volume }],
+// patterns: [{ rows, tracks: [lines per track] }], master: effect ids.
+export function makeSong({ title, author = 'Hexline demos', bpm, speed = 6, tracks, instruments, patterns, orders, restart = 0, sends, master = ['limiter'] }) {
+  const song = createSong(tracks.length);
+  Object.assign(song, { title, author, bpm, speed, orders, restart });
+  song.instruments = instruments;
+  song.tracks = tracks.map((t, i) => ({ ...createTrack(i), ...t, sends: t.sends || [0, 0] }));
+  if (sends) {
+    song.sends = song.sends.map((slot, b) => ({
+      ...slot,
+      ...(sends[b] || {}),
+      params: { ...slot.params, ...((sends[b] || {}).params || {}) },
+    }));
+  }
+  song.master = master.map((m) => (typeof m === 'string' ? createEffect(m) : { ...createEffect(m.device), params: { ...createEffect(m.device).params, ...m.params } }));
+  song.patterns = patterns.map((p) => patternFromText(p.tracks.map((lines) => lines.slice(0, p.rows)), p.rows));
+  return song;
+}

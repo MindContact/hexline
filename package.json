@@ -1,0 +1,13 @@
+{
+  "name": "hexline",
+  "private": true,
+  "description": "Browser music tracker in the FastTracker 2 style, on the sidicio SID engine.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/",
+    "dev": "node tools/serve.mjs 8139",
+    "render": "node tools/render.mjs"
+  },
+  "author": "MindContact | Roberto Luttino",
+  "license": "PolyForm-Noncommercial-1.0.0"
+}

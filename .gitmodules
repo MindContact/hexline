@@ -1,0 +1,3 @@
+[submodule "lib/sidicio"]
+	path = lib/sidicio
+	url = https://github.com/MindContact/sidicio.git
