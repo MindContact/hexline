@@ -86,3 +86,17 @@ export function makeSong({ title, author = 'Hexline demos', bpm, speed = 6, trac
   song.patterns = patterns.map((p) => patternFromText(p.tracks.map((lines) => lines.slice(0, p.rows)), p.rows));
   return song;
 }
+
+const NAMES = ['C-', 'C#', 'D-', 'D#', 'E-', 'F-', 'F#', 'G-', 'G#', 'A-', 'A#', 'B-'];
+
+// A cell note from a MIDI number: 60 -> 'C-4'.
+export const pitch = (midi) => NAMES[midi % 12] + (Math.floor(midi / 12) - 1);
+
+// The three MIDI notes of a chord written as [root, 'Hxy'].
+export const chordTones = ([root, h]) => [root, root + parseInt(h[1], 16), root + parseInt(h[2], 16)];
+
+// The root of a chord in the bass register, never below E1.
+export function bassNote([root]) {
+  const low = (root % 12) + 24;
+  return low < 28 ? low + 12 : low;
+}
