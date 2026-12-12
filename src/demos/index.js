@@ -15,6 +15,9 @@ import { longwayround } from './longwayround.js';
 import { softrain } from './softrain.js';
 import { windowseat } from './windowseat.js';
 import { slowglass } from './slowglass.js';
+import { lowtide } from './lowtide.js';
+import { sloworbit } from './sloworbit.js';
+import { firstsnow } from './firstsnow.js';
 
 export const DEMOS = [
   { id: 'trance', title: 'Glasshouse', genre: 'Trance', build: trance },
@@ -31,5 +34,8 @@ export const DEMOS = [
   { id: 'softrain', title: 'Soft Rain', genre: "Liquid drum 'n bass (Ottomila)", build: softrain },
   { id: 'windowseat', title: 'Window Seat', genre: "Liquid drum 'n bass (Ottomila)", build: windowseat },
   { id: 'slowglass', title: 'Slow Glass', genre: "Liquid drum 'n bass (Ottomila)", build: slowglass },
+  { id: 'lowtide', title: 'Low Tide', genre: 'Ambient (Ottomila)', build: lowtide },
+  { id: 'sloworbit', title: 'Slow Orbit', genre: 'Space ambient (Ottomila)', build: sloworbit },
+  { id: 'firstsnow', title: 'First Snow', genre: 'Ambient (Ottomila)', build: firstsnow },
   { id: 'sid', title: 'First Light', genre: 'SID chiptune', build: demoSong },
 ];
