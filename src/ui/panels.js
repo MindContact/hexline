@@ -50,6 +50,7 @@ export class Panels {
     }
     markMappable($('master'), { kind: 'master' });
     click('btn-follow', () => { app.follow = !app.follow; app.render(); });
+    click('btn-text', () => app.textView.toggle());
 
     click('btn-order-ins', () => app.insertOrder());
     click('btn-order-del', () => app.deleteOrder());

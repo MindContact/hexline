@@ -19,11 +19,14 @@ import { EDITORS } from './devices/editors.js';
 import { Mixer } from './ui/mixer.js';
 import { Midi } from './ui/midi.js';
 import { MidiPanel } from './ui/midi-panel.js';
+import { TextView } from './ui/text-view.js';
 import * as storage from './storage.js';
 
 const UNDO_LIMIT = 200;
 const AUTOSAVE_DELAY = 800;
 const MAX_TRACKS = 32;
+// Edits from the text view closer than this share one undo step.
+const TEXT_UNDO_GAP = 2000;
 
 // Field of a cell each cursor column edits, and which nibble (1 = high).
 const COLUMN_FIELD = [NOTE, INST, INST, VOL, VOL, FX, PARAM, PARAM];
@@ -49,6 +52,8 @@ export class App {
     this.step = 1;
     this.inst = 1;
     this.editMode = false;
+    // The text view is open in place of the grid.
+    this.textMode = false;
     this.follow = true;
     this.playing = false;
     this.playPos = null;
@@ -68,6 +73,7 @@ export class App {
     this.mixer = new Mixer(this, document.getElementById('mixer'));
     this.midi = new Midi(this);
     this.midiPanel = new MidiPanel(this, document.getElementById('midi-dialog'));
+    this.textView = new TextView(this, document.getElementById('center'));
     installKeyboard(this);
     this.audio.onRow = (pos) => this.onPlayRow(pos);
     this.audio.onScope = (scopes) => {
@@ -144,6 +150,19 @@ export class App {
         this.mixer.update();
       });
     }
+  }
+
+  // The whole song replaced by an edit made as text: one undo step per
+  // burst of typing, nothing reset.
+  replaceSong(song, source) {
+    const now = performance.now();
+    if (source !== this.valueSource || now - this.valueTime > TEXT_UNDO_GAP) this.record('song');
+    this.valueSource = source;
+    this.valueTime = now;
+    this.song = song;
+    this.muted.length = song.tracks.length;
+    this.clampCursor();
+    this.changed();
   }
 
   scheduleSave() {
@@ -632,9 +651,29 @@ export class App {
     this.render();
   }
 
+  // From the first position of the order list that plays `pattern` (the
+  // song from the top if none does).
+  playFromPattern(pattern) {
+    const pos = this.song.orders.indexOf(pattern);
+    this.orderPos = Math.max(0, pos);
+    this.row = 0;
+    this.playSong(false);
+  }
+
+  // Loops one pattern, whether or not the order list plays it.
+  playPatternIndex(pattern) {
+    if (!this.song.patterns[pattern]) return;
+    const pos = this.song.orders.indexOf(pattern);
+    if (pos >= 0) this.orderPos = pos;
+    this.playing = true;
+    this.audio.play({ pattern, order: this.orderPos, row: 0 });
+    this.render();
+  }
+
   stop() {
     this.playing = false;
     this.playPos = null;
+    this.textView.playing(null);
     this.audio.stop();
     this.render();
   }
@@ -644,6 +683,7 @@ export class App {
     this.playing = false;
     this.playPos = null;
     this.midiTrack.clear();
+    this.textView.playing(null);
     this.audio.panic();
     this.setStatus('panic: all sound off');
     this.render();
@@ -652,6 +692,7 @@ export class App {
   onPlayRow(pos) {
     if (!this.playing) return;
     this.playPos = pos;
+    this.textView.playing(pos);
     if (this.follow) {
       if (pos.pattern === this.song.orders[pos.order]) this.orderPos = pos.order;
       this.row = pos.row;
@@ -760,6 +801,9 @@ export class App {
 
   // Redraws the pattern and refreshes every panel.
   render() {
+    // Note keys must not write into a grid that is not on screen.
+    if (this.textMode) this.editMode = false;
+    this.textView.update();
     this.draw();
     this.panels.update();
     this.instrumentEditor.update();

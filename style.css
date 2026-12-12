@@ -267,3 +267,53 @@ body.midi-learn .midi-pending { outline: 2px solid #d2a8ff; }
 #demos-list { list-style: none; padding: 0; }
 #demos-list li { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: center; padding: 4px 0; border-bottom: 1px solid var(--line); }
 #demos-list small { color: var(--dim); }
+
+/* Text view: the patterns as text, in place of the grid. */
+#text-view { position: absolute; inset: 0; display: grid; grid-template-rows: auto 1fr auto; background: var(--bg); }
+#text-view[hidden], #pattern[hidden], #text-help[hidden] { display: none; }
+.text-bar { display: flex; gap: 12px; align-items: center; padding: 4px 10px; border-bottom: 1px solid var(--line); background: var(--panel); }
+.text-bar .hint { margin: 0; }
+#text-state { margin-left: auto; font: 12px var(--mono); color: var(--dim); }
+#text-state.ok { color: #7ee787; }
+#text-state.warning { color: var(--accent); }
+#text-state.error { color: var(--rec); }
+.text-body { display: flex; min-height: 0; }
+.text-editor { position: relative; flex: 1; min-width: 0; }
+#text-highlight, #text-input {
+  position: absolute; inset: 0; margin: 0; padding: 10px; border: 0; border-radius: 0;
+  font: 13px/20px var(--mono); tab-size: 2; white-space: pre; letter-spacing: 0;
+}
+#text-highlight { overflow: hidden; color: var(--text); pointer-events: none; }
+#text-highlight div { min-width: max-content; }
+#text-highlight div.playing { background: #16243a; }
+#text-input { width: 100%; height: 100%; overflow: auto; resize: none; background: transparent; color: transparent; caret-color: var(--text); outline: none; }
+#text-input::selection { background: rgba(121, 192, 255, 0.3); }
+.t-kw { color: var(--accent2); font-weight: bold; }
+.t-trk { color: #d2a8ff; }
+.t-instrument { color: #7ee787; }
+.t-note { color: var(--text); }
+.t-rest, .t-bar, .t-group { color: var(--dim); }
+.t-off { color: var(--rec); }
+.t-step, .t-number { color: var(--accent); }
+.t-string { color: #a5d6ff; }
+.t-comment { color: var(--dim); font-style: italic; }
+.t-word { color: var(--text); }
+#text-highlight .error { text-decoration: underline wavy var(--rec); }
+#text-highlight .warning { text-decoration: underline wavy var(--accent); }
+#text-complete {
+  position: absolute; z-index: 5; margin: 0; padding: 2px; list-style: none; min-width: 12em;
+  background: var(--panel2); border: 1px solid var(--accent2); border-radius: 4px; font: 13px/20px var(--mono);
+}
+#text-complete li { display: flex; justify-content: space-between; gap: 16px; padding: 0 6px; cursor: pointer; }
+#text-complete li.on { background: #233650; color: #fff; }
+#text-complete small { color: var(--dim); }
+#text-help { display: block; width: 320px; overflow: auto; padding: 4px 12px 12px; border-left: 1px solid var(--line); background: var(--panel); }
+#text-help h3 { margin: 12px 0 4px; font-size: 12px; color: var(--accent); text-transform: uppercase; letter-spacing: 1px; }
+#text-help code { display: block; font: 12px var(--mono); color: var(--accent2); }
+#text-help p { margin: 2px 0 8px; font-size: 12px; }
+#text-help small { color: var(--dim); }
+#text-problems { margin: 0; padding: 0; list-style: none; max-height: 7.5em; overflow: auto; border-top: 1px solid var(--line); background: var(--panel); font: 12px/1.5 var(--mono); }
+#text-problems li { padding: 0 10px; cursor: pointer; }
+#text-problems li.error { color: var(--rec); }
+#text-problems li.warning { color: var(--accent); }
+#text-problems li:hover { background: var(--panel2); }

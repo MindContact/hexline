@@ -4,15 +4,16 @@ Hexline è un music tracker per il browser, nello stile di FastTracker 2:
 pattern di righe che scorrono dall'alto in basso, una colonna per traccia,
 note e comandi scritti in esadecimale da tastiera. Il primo strumento è il
 SID del Commodore 64, emulato da [sidicio](https://github.com/MindContact/sidicio);
-altri synth, strumenti ed effetti arriveranno come librerie esterne nello
-stesso modo.
+gli altri synth (sampler, AY/YM, theremin, pad, drum kit, organo, il virtual
+analog Ottomila) sono anch'essi librerie esterne, incluse nello stesso modo.
+I pattern si scrivono nella griglia oppure come testo ([text.md](text.md)).
 
 ## Decisioni
 
 | Tema | Scelta |
 |---|---|
 | Stack | ES modules puri, nessun framework, nessuna build. JSDoc dove servono i tipi. |
-| Dipendenze | Librerie esterne come submodule git in `lib/` (sidicio in `lib/sidicio`, fissato a un tag). Niente npm a runtime: il sito è statico. |
+| Dipendenze | Librerie esterne come submodule git in `lib/`: sidicio (fissato a un tag) e una libreria per synth (`campione`, `ayemme`, `eterofono`, `tappeto`, `tamburo`, `ruotafonica`, `ottomila`; tabella in [devices.md](devices.md)). Niente npm a runtime: il sito è statico. |
 | Repo | Pubblico su GitHub (`MindContact/hexline`), licenza PolyForm Noncommercial 1.0.0; online su hexline.mindcontact.io. Commit a nome del proprietario. Stato e roadmap in mc-games (`progetti/hexline/`). |
 | Tracce | **Una traccia = un canale monofonico; uno strumento = un synth.** Lo strumento dice quale device lo suona (SID, sampler, …). Ogni traccia crea un device per tipo che incontra: uno strumento SID suona sul SID di quella traccia. Per più canali si aggiungono tracce. |
 | Tempo | Modello FT2: `speed` (tick per riga) e `BPM`; frequenza dei tick = BPM × 2 / 5 Hz. 125 BPM = 50 Hz = un frame PAL, quindi le tabelle degli strumenti girano alla velocità di un player C64. |
@@ -124,8 +125,8 @@ una nota assoluta se il terzo valore è vero.
   pizzicata generata (Karplus-Strong su C-4), così suona subito.
 * Loop: spento, avanti, ping-pong; punti in frame.
 * Rilanciare una nota mentre suona fa un crossfade di 4 ms, senza click.
-* Il motore (`src/devices/sampler/voice.js`) non importa niente di Hexline: è
-  pronto per diventare una libreria a sé come sidicio.
+* Il motore (`SamplerVoice`) e il device stanno nella libreria
+  `lib/campione`; qui resta l'editor.
 
 ## Effetti
 
@@ -182,7 +183,9 @@ Comandi del SID:
 
 Pannelli in stile FT2 con grafica propria: in alto trasporto, song e order
 list; a destra la lista strumenti; al centro il pattern editor su canvas
-(font monospazio, cursore, riga in riproduzione centrata).
+(font monospazio, cursore, riga in riproduzione centrata). Il pulsante
+**Text** mette al suo posto la vista testo: gli stessi pattern scritti in un
+piccolo linguaggio, una riga per traccia ([text.md](text.md)).
 
 Tastiera:
 
