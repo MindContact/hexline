@@ -1,17 +1,20 @@
 // Device registry. A device is a synth an instrument can name in its
 // `device` field, or an effect (kind 'effect') for the send buses and the
-// master chain; the contract is in docs/devices.md. To add one, put it in
-// src/devices/<id>/ and add a line here (synths also one in editors.js).
+// master chain; the contract is in docs/devices.md. Most synths are
+// libraries of their own in lib/ (the SID device wraps sidicio here); the
+// effects live in src/devices/<id>/. To add one, add a line here (synths
+// also an editor in src/devices/<id>/editor.js and a line in editors.js).
 //
 // Runs in the AudioWorklet and in Node: device modules must not use Web APIs.
 
 import sid from './sid/device.js';
-import sampler from './sampler/device.js';
-import ay from './ay/device.js';
-import theremin from './theremin/device.js';
-import pad from './pad/device.js';
-import drums from './drums/device.js';
-import tonewheel from './tonewheel/device.js';
+import sampler from '../../lib/campione/src/device.js';
+import ay from '../../lib/ayemme/src/device.js';
+import theremin from '../../lib/eterofono/src/device.js';
+import pad from '../../lib/tappeto/src/device.js';
+import drums from '../../lib/tamburo/src/device.js';
+import tonewheel from '../../lib/ruotafonica/src/device.js';
+import ottomila from '../../lib/ottomila/src/device.js';
 import delay from './delay/effect.js';
 import reverb from './reverb/effect.js';
 import chorus from './chorus/effect.js';
@@ -50,6 +53,7 @@ registerDevice(theremin);
 registerDevice(pad);
 registerDevice(drums);
 registerDevice(tonewheel);
+registerDevice(ottomila);
 for (const fx of [delay, reverb, chorus, crusher, limiter]) registerDevice(fx);
 
 export const DEFAULT_DEVICE = 'sid';

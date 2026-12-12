@@ -1,6 +1,6 @@
 // Drum kit editor: character of the kit, then tune/decay/level per piece.
 
-import { PIECES } from './device.js';
+import { PIECES } from '../../../lib/tamburo/src/device.js';
 
 const NOTES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 const two = (v) => Number(v).toFixed(2);

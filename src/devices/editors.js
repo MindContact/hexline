@@ -8,6 +8,7 @@ import theremin from './theremin/editor.js';
 import pad from './pad/editor.js';
 import drums from './drums/editor.js';
 import tonewheel from './tonewheel/editor.js';
+import ottomila from './ottomila/editor.js';
 
 export const EDITORS = {};
 
@@ -22,3 +23,4 @@ registerEditor(theremin);
 registerEditor(pad);
 registerEditor(drums);
 registerEditor(tonewheel);
+registerEditor(ottomila);

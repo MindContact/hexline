@@ -1,7 +1,7 @@
 # Device: l'interfaccia dei synth
 
 Un **device** è un synth che Hexline può suonare (SID, AY/YM, sampler,
-theremin, pad, drum kit, organo) oppure un **effetto** per i bus send e la
+theremin, pad, drum kit, organo, Ottomila) oppure un **effetto** per i bus send e la
 catena master (delay, riverbero, chorus, crusher, limiter). In futuro altri,
 anche scritti da altri. Ogni strumento della song dice quale
 device lo suona (`instrument.device`, es. `'sid'`). Questa pagina è il
@@ -14,18 +14,30 @@ senza toccare il resto del programma.
 src/devices/
   index.js          registro dei device (gira nel worklet e in Node)
   editors.js        registro degli editor (gira nella pagina)
-  dsp.js            pezzi DSP condivisi dai device inclusi (facoltativo)
   <id>/
     device.js       il synth: puro calcolo, nessuna Web API
     editor.js       l'editor dello strumento (DOM)
     effect.js       per un effetto, al posto dei due sopra
     ...             qualsiasi altro file del device
+lib/<libreria>/src/device.js    il synth, quando è una libreria a sé
 ```
 
 Per aggiungere un device: una cartella `src/devices/<id>/` e una riga in
-ciascuno dei due registri. Un device può anche vivere in un repository a
-parte (submodule in `lib/`, come sidicio) e avere qui solo i due file che
-lo collegano.
+ciascuno dei due registri. Un synth può vivere in un repository a parte
+(submodule in `lib/`) che esporta il descrittore da `src/device.js`; qui
+restano il suo `editor.js` e le due righe dei registri. È così per tutti i
+synth inclusi tranne il SID, il cui device sta qui e usa il chip di sidicio:
+
+| Device | Libreria |
+|---|---|
+| `sid` | `src/devices/sid/device.js` su `lib/sidicio` |
+| `sampler` | `lib/campione` |
+| `ay` | `lib/ayemme` |
+| `theremin` | `lib/eterofono` |
+| `pad` | `lib/tappeto` |
+| `drums` | `lib/tamburo` |
+| `tonewheel` | `lib/ruotafonica` |
+| `ottomila` | `lib/ottomila` |
 
 `device.js` gira **dentro l'AudioWorklet** e in Node (test, export WAV): non
 può usare `window`, `document`, `fetch`, `atob` né altre Web API, solo
@@ -118,6 +130,7 @@ nota), `9xx` = punto di partenza nel sample.
 | Sampler | `9` offset |
 | Pad | `H` accordo |
 | Tonewheel | `H` accordo, `S` rotary (00 lento, 01 veloce, 02 freno) |
+| Ottomila | `H` accordo (una patch mono fa invece un glide tra le righe) |
 | Theremin, Drums | nessuno |
 
 ## `editor.js`: l'editor dello strumento
@@ -189,6 +202,7 @@ Un device si prova in Node senza browser: si crea con `create(48000)`, si
 chiama `noteOn` / `tick` / `render` e si guardano i campioni.
 `test/devices.test.mjs` controlla **ogni device registrato** contro questo
 contratto (descrittore, strumento JSON, preset che suonano, valori finiti,
-silenzio dopo il rilascio): un device nuovo lo passa o sa cosa sistemare. In
+silenzio dopo il rilascio): un device nuovo lo passa o sa cosa sistemare. Le
+prove proprie di un synth stanno nella sua libreria. In
 `test/effects.test.mjs` c'è un device "sonda" minimo che registra le
 chiamate: è anche l'esempio più corto di device completo.

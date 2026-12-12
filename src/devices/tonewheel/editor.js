@@ -1,6 +1,6 @@
 // Tonewheel editor: drawbars, percussion, click, scanner, drive, rotary.
 
-import { FOOTAGES } from './device.js';
+import { FOOTAGES } from '../../../lib/ruotafonica/src/device.js';
 
 const two = (v) => Number(v).toFixed(2);
 const SCANNER = [['off', 'Off'], ['v1', 'V1'], ['v2', 'V2'], ['v3', 'V3'], ['c1', 'C1'], ['c2', 'C2'], ['c3', 'C3']];

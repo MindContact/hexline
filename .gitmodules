@@ -1,3 +1,24 @@
 [submodule "lib/sidicio"]
 	path = lib/sidicio
 	url = https://github.com/MindContact/sidicio.git
+[submodule "lib/ottomila"]
+	path = lib/ottomila
+	url = ../ottomila
+[submodule "lib/campione"]
+	path = lib/campione
+	url = ../campione
+[submodule "lib/ayemme"]
+	path = lib/ayemme
+	url = ../ayemme
+[submodule "lib/eterofono"]
+	path = lib/eterofono
+	url = ../eterofono
+[submodule "lib/tappeto"]
+	path = lib/tappeto
+	url = ../tappeto
+[submodule "lib/tamburo"]
+	path = lib/tamburo
+	url = ../tamburo
+[submodule "lib/ruotafonica"]
+	path = lib/ruotafonica
+	url = ../ruotafonica

@@ -1,8 +1,8 @@
 // Sampler instrument editor: waveform with the loop, loading a file or the
 // built-in pluck, loop mode and points, tuning, envelope.
 
-import { LOOP_NONE, LOOP_FORWARD, LOOP_PINGPONG, decodedSample } from './device.js';
-import { sampleFromFile, pickAudioFile, pluckSample } from './sample-tools.js';
+import { LOOP_NONE, LOOP_FORWARD, LOOP_PINGPONG, decodedSample } from '../../../lib/campione/src/device.js';
+import { sampleFromFile, pickAudioFile, pluckSample } from '../../../lib/campione/src/sample-tools.js';
 
 const LOOP_MODES = [[LOOP_NONE, 'Off'], [LOOP_FORWARD, 'Forward'], [LOOP_PINGPONG, 'Ping-pong']];
 const NOTE_NAMES = ['C-', 'C#', 'D-', 'D#', 'E-', 'F-', 'F#', 'G-', 'G#', 'A-', 'A#', 'B-'];
