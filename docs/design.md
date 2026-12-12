@@ -217,3 +217,18 @@ volume e mute); in alto una riga descrive l'effetto sotto il cursore.
 
 Alcuni tasti (F5, Ctrl+W, Ctrl+T) il browser non li cede: per questo le
 scorciatoie usano combinazioni sicure.
+
+### Comandi, aiuto, informazioni
+
+* **Pannello comandi** (`Ctrl+K`, pulsante Commands): tutto ciò che Hexline
+  fa, per nome; si scrive qualche lettera (anche in italiano), frecce e
+  Invio. L'elenco è in `src/ui/commands.js` e si costruisce all'apertura, così
+  segue device e demo.
+* **Aiuto in linea**: la riga in alto descrive ciò che sta sotto il cursore,
+  la colonna o l'effetto nella griglia (`src/ui/effects-help.js`), il token
+  nella vista testo (`src/text/describe.js`).
+* **Help** (`F1`): tasti della griglia, colonna effetto, comandi dei device,
+  linguaggio della vista testo, tutto generato dalle stesse tabelle del
+  programma (`src/ui/help.js`).
+* **About**: cos'è Hexline, le librerie di cui è fatto, la licenza
+  (`src/ui/about.js`).

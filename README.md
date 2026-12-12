@@ -11,6 +11,9 @@ Patterns are written in the grid, from the keyboard, or as text: the **Text**
 button shows the song in a small pattern language, one line per track
 ([docs/text.md](docs/text.md), Italian).
 
+`Ctrl+K` opens a command panel with everything by name, `F1` the help; the
+line at the top describes what is under the cursor.
+
 ```
 pattern 00 rows 64 step 4
   Bass  @Bass  | A2 . A3 . | F2 . G2 - |

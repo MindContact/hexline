@@ -9,6 +9,7 @@ import { applyText } from '../text/parse.js';
 import { songToText, instrumentRef, trackRef } from '../text/write.js';
 import { scanLine, tokenKind } from '../text/scan.js';
 import { keyword, KEYWORDS, LINE_KEYWORDS, REFERENCE } from '../text/reference.js';
+import { describeAt } from '../text/describe.js';
 
 const APPLY_DELAY = 300;
 const MAX_CHOICES = 12;
@@ -62,6 +63,8 @@ export class TextView {
       clearTimeout(this.timer);
       this.timer = setTimeout(() => this.apply(), APPLY_DELAY);
     });
+    // The help line follows the caret.
+    for (const type of ['keyup', 'click', 'focus', 'input']) this.input.addEventListener(type, () => this.describe());
     this.input.addEventListener('scroll', () => this.syncScroll());
     this.input.addEventListener('keydown', (e) => this.onKey(e));
     this.input.addEventListener('blur', () => this.closeChoices());
@@ -118,6 +121,7 @@ export class TextView {
     this.paint();
     this.showProblems();
     this.setState('', '');
+    this.describe();
   }
 
   // An edit still waiting for its delay is applied now.
@@ -151,6 +155,17 @@ export class TextView {
   setState(text, kind) {
     this.state.textContent = text;
     this.state.className = kind;
+  }
+
+  // Inline help: what the token under the caret means.
+  describe() {
+    if (!this.visible) return;
+    const value = this.input.value;
+    const at = this.input.selectionStart;
+    const start = value.lastIndexOf('\n', at - 1) + 1;
+    const end = value.indexOf('\n', at);
+    const line = value.slice(start, end < 0 ? value.length : end);
+    this.app.setHelp(describeAt(line, at - start, this.app.song));
   }
 
   // --- colouring ---

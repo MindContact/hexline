@@ -20,6 +20,9 @@ import { Mixer } from './ui/mixer.js';
 import { Midi } from './ui/midi.js';
 import { MidiPanel } from './ui/midi-panel.js';
 import { TextView } from './ui/text-view.js';
+import { Commands } from './ui/commands.js';
+import { Help } from './ui/help.js';
+import { About } from './ui/about.js';
 import * as storage from './storage.js';
 
 const UNDO_LIMIT = 200;
@@ -74,6 +77,15 @@ export class App {
     this.midi = new Midi(this);
     this.midiPanel = new MidiPanel(this, document.getElementById('midi-dialog'));
     this.textView = new TextView(this, document.getElementById('center'));
+    this.commands = new Commands(this, document.getElementById('commands-dialog'));
+    this.help = new Help(document.getElementById('help-dialog'));
+    this.about = new About(document.getElementById('about-dialog'));
+    // F1 from anywhere, text fields included.
+    window.addEventListener('keydown', (e) => {
+      if (e.key !== 'F1') return;
+      e.preventDefault();
+      this.help.toggle();
+    }, true);
     installKeyboard(this);
     this.audio.onRow = (pos) => this.onPlayRow(pos);
     this.audio.onScope = (scopes) => {
@@ -788,15 +800,21 @@ export class App {
     requestAnimationFrame(() => {
       this.drawQueued = false;
       if (!this.song) return;
+      // In the text view the help line belongs to the token under the caret.
+      if (this.textMode) return;
       this.view.draw(this.viewState());
       const cell = this.cell();
       const n = cell[INST] !== EMPTY ? cell[INST] : this.inst;
       const help = describeCell(cell, this.col, this.song.instruments[n - 1]);
-      if (this.helpText !== help) {
-        this.helpText = help;
-        document.getElementById('fx-help').textContent = help;
-      }
+      this.setHelp(help);
     });
+  }
+
+  // The line at the top that describes what is under the cursor.
+  setHelp(text) {
+    if (this.helpText === text) return;
+    this.helpText = text;
+    document.getElementById('fx-help').textContent = text;
   }
 
   // Redraws the pattern and refreshes every panel.

@@ -10,6 +10,7 @@ import { applyText, parseText, noteNumber } from '../src/text/parse.js';
 import { songToText } from '../src/text/write.js';
 import { scanLine, tokenKind, commentStart } from '../src/text/scan.js';
 import { KEYWORDS, REFERENCE, keyword } from '../src/text/reference.js';
+import { describeAt } from '../src/text/describe.js';
 
 function song() {
   const s = createSong(3);
@@ -173,4 +174,25 @@ test('every keyword is in the reference and in docs/text.md, with its Italian tw
     }
   }
   for (const group of REFERENCE) for (const e of group.entries) assert.ok(doc.includes(e.syntax), `docs/text.md shows: ${e.syntax}`);
+});
+
+test('inline help: what is under the caret, in words', () => {
+  const s = song();
+  const line = '  Bass @"Warm pad" | A3+C4+E4:20 . C4!A0F @Saw D4!H47 - /4 (C4)*2 # hi';
+  const at = (needle, plus = 1) => describeAt(line, line.indexOf(needle) + plus, s);
+  assert.equal(at('Bass'), 'track 1 · Bass');
+  assert.match(at('@"Warm'), /^instrument 02 Warm pad · Pad · for the notes that follow$/);
+  assert.match(at('|'), /^bar line/);
+  assert.equal(at('A3+'), 'chord A3 C4 E4 · Warm pad (Pad) · volume 20');
+  assert.equal(at(' . ', 2), 'nothing on this step');
+  assert.match(at('C4!A0F'), /^note C4 · Warm pad \(Pad\) · A0F: volume down 15 per tick$/);
+  assert.match(at('D4!H47'), /^note D4 · Saw \(Ottomila\) · H47: Ottomila chord: note \+4 \+7 semitones$/);
+  assert.equal(at(' - ', 2), 'note off');
+  assert.match(at('/4'), /takes 4 rows/);
+  assert.match(at(')*2'), /repeats the group 2 times/);
+  assert.equal(at('# hi', 2), 'comment');
+  assert.match(describeAt('pattern 00 righe 16', 13, s), /^pattern 00 rows 64 step 4 — Opens a pattern/);
+  assert.match(describeAt('tempo 125', 3, s), /^tempo 125 speed 6 — BPM/);
+  assert.match(describeAt('  1 @nope C4', 6, s), /no instrument is called nope/);
+  assert.equal(describeAt('  1 C4   D4', 8, s), '');
 });

@@ -35,6 +35,11 @@
       <span>Step <b id="step">1</b></span>
       <label>Vol <input id="master" type="range" min="0" max="1" step="0.01" value="0.5"></label>
     </div>
+    <div class="group">
+      <button id="btn-commands" title="Command panel: everything by name (Ctrl+K)">Commands</button>
+      <button id="btn-help" title="Help: keys, effects, text language (F1)">Help</button>
+      <button id="btn-about" title="About Hexline">About</button>
+    </div>
     <div id="fx-help"></div>
     <div id="status"></div>
   </header>
@@ -101,10 +106,14 @@
     <span><kbd>Ctrl+I</kbd> interpolate</span>
     <span><kbd>Shift+Esc</kbd> panic</span>
     <span><kbd>Ctrl+Z Y</kbd> undo/redo</span>
+    <span><kbd>Ctrl+K</kbd> commands · <kbd>F1</kbd> help</span>
   </footer>
 
   <dialog id="mixer"></dialog>
   <dialog id="midi-dialog"></dialog>
+  <dialog id="commands-dialog" aria-label="Commands"></dialog>
+  <dialog id="help-dialog" aria-label="Help"></dialog>
+  <dialog id="about-dialog" aria-label="About Hexline"></dialog>
 
   <dialog id="songs-dialog">
     <h2>Songs in this browser</h2>
