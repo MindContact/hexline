@@ -18,6 +18,9 @@ import { slowglass } from './slowglass.js';
 import { lowtide } from './lowtide.js';
 import { sloworbit } from './sloworbit.js';
 import { firstsnow } from './firstsnow.js';
+import { neonmile } from './neonmile.js';
+import { tapesunset } from './tapesunset.js';
+import { chromeharbour } from './chromeharbour.js';
 
 export const DEMOS = [
   { id: 'trance', title: 'Glasshouse', genre: 'Trance', build: trance },
@@ -37,5 +40,8 @@ export const DEMOS = [
   { id: 'lowtide', title: 'Low Tide', genre: 'Ambient (Ottomila)', build: lowtide },
   { id: 'sloworbit', title: 'Slow Orbit', genre: 'Space ambient (Ottomila)', build: sloworbit },
   { id: 'firstsnow', title: 'First Snow', genre: 'Ambient (Ottomila)', build: firstsnow },
+  { id: 'neonmile', title: 'Neon Mile', genre: 'Synthwave (Ottomila)', build: neonmile },
+  { id: 'tapesunset', title: 'Tape Sunset', genre: 'Dreamy synthwave (Ottomila)', build: tapesunset },
+  { id: 'chromeharbour', title: 'Chrome Harbour', genre: 'Dark synthwave (Ottomila)', build: chromeharbour },
   { id: 'sid', title: 'First Light', genre: 'SID chiptune', build: demoSong },
 ];
