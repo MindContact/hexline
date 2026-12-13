@@ -1,12 +1,10 @@
 // The DOM panels around the pattern editor: file and transport bar, song
-// settings, order list, track settings, instrument list, songs dialog.
+// settings, order list, track settings, instrument list.
 
 import { hex } from '../engine/song.js';
 import * as storage from '../storage.js';
 import { DEVICES, getDevice, getEffect } from '../devices/index.js';
 import { pathRange, markMappable } from './controls.js';
-import { DEMOS } from '../demos/index.js';
-import { migrateSong } from '../engine/song.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -32,7 +30,7 @@ export class Panels {
     const click = (id, fn) => $(id).addEventListener('click', (e) => { fn(e); e.currentTarget.blur(); });
 
     click('btn-new', () => app.newSong());
-    click('btn-songs', () => this.openSongs());
+    click('btn-songs', () => this.app.songs.open());
     click('btn-open', () => app.openFromFile());
     click('btn-save', () => app.saveToFile(false));
     click('btn-save-as', () => app.saveToFile(true));
@@ -108,7 +106,6 @@ export class Panels {
       const li = e.target.closest('li');
       if (li) app.selectInstrument(Number(li.dataset.inst));
     });
-    $('songs-close').addEventListener('click', () => $('songs-dialog').close());
   }
 
   update() {
@@ -203,55 +200,5 @@ export class Panels {
 
   updateStatus() {
     $('status').textContent = this.app.status;
-  }
-
-  async openSongs() {
-    const app = this.app;
-    const list = $('songs-list');
-    const render = async () => {
-      const songs = await storage.listSongs();
-      list.replaceChildren(...songs.map((s) => {
-        const li = document.createElement('li');
-        const name = document.createElement('span');
-        name.textContent = `${s.title || 'Untitled'}`;
-        const date = document.createElement('small');
-        date.textContent = new Date(s.modified).toLocaleString();
-        const open = document.createElement('button');
-        open.textContent = 'Open';
-        open.onclick = async () => {
-          const song = await storage.loadSong(s.id);
-          if (song) app.setSong(song, s.id);
-          $('songs-dialog').close();
-        };
-        const del = document.createElement('button');
-        del.textContent = 'Delete';
-        del.disabled = s.id === app.songId;
-        del.title = del.disabled ? 'This song is open' : '';
-        del.onclick = async () => {
-          if (del.dataset.armed) {
-            await storage.deleteSong(s.id);
-            render();
-          } else {
-            del.dataset.armed = '1';
-            del.textContent = 'Sure?';
-          }
-        };
-        if (s.id === app.songId) li.classList.add('current');
-        li.append(name, date, open, del);
-        return li;
-      }));
-    };
-    await render();
-    $('demos-list').replaceChildren(...DEMOS.map((d) => {
-      const open = document.createElement('button');
-      open.textContent = 'Open';
-      open.onclick = async () => {
-        app.setSong(migrateSong(d.build()), storage.newSongId());
-        await app.autosave();
-        $('songs-dialog').close();
-      };
-      return el('li', {}, el('span', { textContent: d.title }), el('small', { textContent: d.genre }), open);
-    }));
-    $('songs-dialog').showModal();
   }
 }

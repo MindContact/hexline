@@ -9,6 +9,8 @@ import { migrateSong } from '../src/engine/song.js';
 for (const demo of DEMOS) {
   test(`demo ${demo.id} renders cleanly`, () => {
     const song = migrateSong(JSON.parse(JSON.stringify(demo.build())));
+    assert.equal(demo.bpm, song.bpm, `${demo.id} lists its tempo`);
+    assert.ok(demo.style && demo.genre && demo.title);
     const { left, right, sampleRate } = renderSong(song, { sampleRate: 22050, seconds: 40 });
     let peak = 0;
     let sum = 0;

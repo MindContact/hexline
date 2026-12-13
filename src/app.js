@@ -11,6 +11,7 @@ import { demoSong } from './engine/demo.js';
 import { Audio } from './audio.js';
 import { PatternView, COLUMN_COUNT } from './ui/pattern-view.js';
 import { Panels } from './ui/panels.js';
+import { SongBrowser } from './ui/songs.js';
 import { InstrumentEditor } from './ui/instrument-editor.js';
 import { installKeyboard } from './ui/keyboard.js';
 import { describeCell } from './ui/effects-help.js';
@@ -78,6 +79,7 @@ export class App {
     this.midiPanel = new MidiPanel(this, document.getElementById('midi-dialog'));
     this.textView = new TextView(this, document.getElementById('center'));
     this.commands = new Commands(this, document.getElementById('commands-dialog'));
+    this.songs = new SongBrowser(this, document.getElementById('songs-dialog'));
     this.help = new Help(document.getElementById('help-dialog'));
     this.about = new About(document.getElementById('about-dialog'));
     // F1 from anywhere, text fields included.

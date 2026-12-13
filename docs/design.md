@@ -224,6 +224,10 @@ scorciatoie usano combinazioni sicure.
   fa, per nome; si scrive qualche lettera (anche in italiano), frecce e
   Invio. L'elenco è in `src/ui/commands.js` e si costruisce all'apertura, così
   segue device e demo.
+* **Brani** (pulsante Songs…): i brani salvati nel browser e i demo in due
+  schede, con un campo di ricerca su titolo, stile, genere e BPM; i demo
+  sono raggruppati per stile (`style` in `src/demos/index.js`). Frecce per
+  muoversi, Tab cambia scheda, Invio apre. Sta in `src/ui/songs.js`.
 * **Aiuto in linea**: la riga in alto descrive ciò che sta sotto il cursore,
   la colonna o l'effetto nella griglia (`src/ui/effects-help.js`), il token
   nella vista testo (`src/text/describe.js`).
