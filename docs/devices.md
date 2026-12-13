@@ -18,15 +18,24 @@ src/devices/
     device.js       il synth: puro calcolo, nessuna Web API
     editor.js       l'editor dello strumento (DOM)
     effect.js       per un effetto, al posto dei due sopra
-    ...             qualsiasi altro file del device
-lib/<libreria>/src/device.js    il synth, quando è una libreria a sé
+lib/<libreria>/src/
+    device.js       il synth, quando è un plugin a sé
+    editor.js       il suo editor
 ```
 
-Per aggiungere un device: una cartella `src/devices/<id>/` e una riga in
-ciascuno dei due registri. Un synth può vivere in un repository a parte
-(submodule in `lib/`) che esporta il descrittore da `src/device.js`; qui
-restano il suo `editor.js` e le due righe dei registri. È così per tutti i
-synth inclusi tranne il SID, il cui device sta qui e usa il chip di sidicio:
+Un synth è un **plugin**: due moduli, `device.js` per il thread audio e
+`editor.js` per la pagina. Quasi tutti vivono in un repository a parte
+(submodule in `lib/`), che fuori da Hexline si usa anche da solo, con un suo
+worklet a più voci (vedi il README di ciascuno). Per aggiungerne uno: il
+submodule e una riga in ciascuno dei due registri,
+
+```js
+import pad from '../../lib/tappeto/src/device.js';     // src/devices/index.js
+import pad from '../../lib/tappeto/src/editor.js';     // src/devices/editors.js
+```
+
+più `registerDevice(pad)` e `registerEditor(pad)`. Un device può anche stare
+qui, in `src/devices/<id>/`: è così per il SID, che usa il chip di sidicio.
 
 | Device | Libreria |
 |---|---|
