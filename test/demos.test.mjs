@@ -8,7 +8,11 @@ import { migrateSong } from '../src/engine/song.js';
 
 for (const demo of DEMOS) {
   test(`demo ${demo.id} renders cleanly`, () => {
-    const song = migrateSong(JSON.parse(JSON.stringify(demo.build())));
+    const built = demo.build();
+    const song = migrateSong(JSON.parse(JSON.stringify(built)));
+    // Every envelope names a value the song has.
+    const count = (x) => x.patterns.reduce((n, p) => n + (p.envelopes || []).length, 0);
+    assert.equal(count(song), count(built), `${demo.id} keeps its envelopes`);
     assert.equal(demo.bpm, song.bpm, `${demo.id} lists its tempo`);
     assert.ok(demo.style && demo.genre && demo.title);
     const { left, right, sampleRate } = renderSong(song, { sampleRate: 22050, seconds: 40 });

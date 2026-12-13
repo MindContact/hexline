@@ -1,7 +1,8 @@
 // Helpers for writing demo songs in code. A track's lines are cell strings
 // as the pattern editor shows them ('C-4 01 40 H47'), '' for empty rows.
 
-import { createSong, createTrack, patternFromText } from '../engine/song.js';
+import { createSong, createTrack, patternFromText, parseNote, cellText, emptyCell, EMPTY } from '../engine/song.js';
+import { addNote } from '../roll/notes.js';
 import { DEVICES, createInstrument, createEffect } from '../devices/index.js';
 
 const hex2 = (n) => n.toString(16).toUpperCase().padStart(2, '0');
@@ -69,7 +70,7 @@ export function withFx(lines, fx, rows = null) {
 }
 
 // A whole song. tracks: [{ name, pan, sends: [reverb, delay], volume }],
-// patterns: [{ rows, tracks: [lines per track] }], master: effect ids.
+// patterns: [{ rows, tracks: [lines per track], envelopes }], master: effect ids.
 export function makeSong({ title, author = 'Hexline demos', bpm, speed = 6, tracks, instruments, patterns, orders, restart = 0, sends, master = ['limiter'] }) {
   const song = createSong(tracks.length);
   Object.assign(song, { title, author, bpm, speed, orders, restart });
@@ -83,7 +84,11 @@ export function makeSong({ title, author = 'Hexline demos', bpm, speed = 6, trac
     }));
   }
   song.master = master.map((m) => (typeof m === 'string' ? createEffect(m) : { ...createEffect(m.device), params: { ...createEffect(m.device).params, ...m.params } }));
-  song.patterns = patterns.map((p) => patternFromText(p.tracks.map((lines) => lines.slice(0, p.rows)), p.rows));
+  song.patterns = patterns.map((p) => {
+    const pattern = patternFromText(p.tracks.map((lines) => lines.slice(0, p.rows)), p.rows);
+    if (p.envelopes && p.envelopes.length) pattern.envelopes = structuredClone(p.envelopes);
+    return pattern;
+  });
   return song;
 }
 
@@ -99,4 +104,46 @@ export const chordTones = ([root, h]) => [root, root + parseInt(h[1], 16), root 
 export function bassNote([root]) {
   const low = (root % 12) + 24;
   return low < 28 ? low + 12 : low;
+}
+
+// Notes as the piano roll writes them, each with its length in rows:
+// [[row, 'A-2', length, volume]]. A note off closes every note that the
+// next one does not.
+export function roll(rows, list, inst) {
+  const cells = Array.from({ length: rows }, emptyCell);
+  for (const [row, note, len = 1, vol = EMPTY] of list) addNote(cells, rows, row, parseNote(note), len, inst, vol);
+  return cells.map((cell) => cellText(cell).replace(/[ .]+$/, ''));
+}
+
+// An envelope for a pattern (docs/roll.md). `target` names the value and
+// its range, { name, path, min, max, step }; points are [row, value] in
+// the value's own units.
+export function envelope(track, target, points, curve = 'linear') {
+  const { name, path, min, max, step = 0 } = target;
+  return {
+    track, name, path, min, max, step, curve,
+    points: points.map(([row, value]) => [row, Math.max(0, Math.min(1, (value - min) / (max - min)))]),
+  };
+}
+
+// Envelope targets: the sliders of a track and of an Ottomila instrument
+// (numbered from 1, as in the pattern), with the ranges of their sliders.
+export const trackTarget = {
+  volume: (t) => ({ name: 'Track · Volume', path: ['tracks', t, 'volume'], min: 0, max: 1.5, step: 0.01 }),
+  pan: (t) => ({ name: 'Track · Pan', path: ['tracks', t, 'pan'], min: -1, max: 1, step: 0.05 }),
+  send: (t, bus, label) => ({ name: `Track · → ${label}`, path: ['tracks', t, 'sends', bus], min: 0, max: 1, step: 0.01 }),
+};
+const OTTOMILA_SLIDERS = {
+  cutoff: ['Filter Cutoff', 20, 16000, 1],
+  resonance: ['Filter Resonance', 0, 1, 0.01],
+  ctrl1: ['Oscillator 1 Control 1', 0, 1, 0.01],
+  ctrl2: ['Oscillator 1 Control 2', 0, 1, 0.01],
+  delayLevel: ['Tone and effects Delay level', 0, 1, 0.01],
+  fxLevel: ['Tone and effects Effect level', 0, 1, 0.01],
+};
+// `range` narrows the lane to the part of the slider the envelope uses, so
+// a cutoff that stays under 3 kHz is not drawn flat at the bottom.
+export function ottomilaTarget(inst, instName, field, range = {}) {
+  const [label, min, max, step] = OTTOMILA_SLIDERS[field];
+  return { name: `${hex2(inst)} ${instName} · ${label}`, path: ['instruments', inst - 1, field], min, max, step, ...range };
 }

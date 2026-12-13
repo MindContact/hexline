@@ -21,6 +21,9 @@ import { firstsnow } from './firstsnow.js';
 import { neonmile } from './neonmile.js';
 import { tapesunset } from './tapesunset.js';
 import { chromeharbour } from './chromeharbour.js';
+import { slowreveal } from './slowreveal.js';
+import { pumphouse } from './pumphouse.js';
+import { acidrain } from './acidrain.js';
 
 // `style` groups the demos in the song browser; `bpm` is the song's tempo,
 // kept here so the list does not build every song to show it.
@@ -37,6 +40,9 @@ export const DEMOS = [
   { id: 'softrain', title: 'Soft Rain', style: "Drum 'n bass", genre: "Liquid drum 'n bass (Ottomila)", bpm: 172, build: softrain },
   { id: 'windowseat', title: 'Window Seat', style: "Drum 'n bass", genre: "Liquid drum 'n bass (Ottomila)", bpm: 174, build: windowseat },
   { id: 'slowglass', title: 'Slow Glass', style: "Drum 'n bass", genre: "Liquid drum 'n bass (Ottomila)", bpm: 170, build: slowglass },
+  { id: 'slowreveal', title: 'Slow Reveal', style: 'House', genre: 'Progressive house, envelopes (Ottomila)', bpm: 124, build: slowreveal },
+  { id: 'pumphouse', title: 'Pump House', style: 'House', genre: 'Deep house, envelopes (Ottomila)', bpm: 120, build: pumphouse },
+  { id: 'acidrain', title: 'Acid Rain', style: 'House', genre: 'Acid, envelopes (Ottomila)', bpm: 128, build: acidrain },
   { id: 'neonmile', title: 'Neon Mile', style: 'Synthwave', genre: 'Synthwave (Ottomila)', bpm: 112, build: neonmile },
   { id: 'tapesunset', title: 'Tape Sunset', style: 'Synthwave', genre: 'Dreamy synthwave (Ottomila)', bpm: 86, build: tapesunset },
   { id: 'chromeharbour', title: 'Chrome Harbour', style: 'Synthwave', genre: 'Dark synthwave (Ottomila)', bpm: 100, build: chromeharbour },
