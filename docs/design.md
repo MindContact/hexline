@@ -48,8 +48,8 @@ UI (main thread)                     AudioWorklet 'hexline'
   l'export WAV.
 * Il **Replayer** conosce song, pattern ed effetti generici (pitch,
   volume, salti). Non sa quale chip c'è sotto.
-* Un **Device** è un synth monofonico (SID, sampler, …). Ogni device sta
-  in `src/devices/<id>/` e rispetta un'interfaccia comune, pensata anche
+* Un **Device** è un synth monofonico (SID, sampler, …). Ogni device è un
+  plugin (synth ed editor, quasi tutti librerie in `lib/`) e rispetta un'interfaccia comune, pensata anche
   per device scritti da altri: **contratto completo in
   [devices.md](devices.md)**. Ogni traccia crea un device per tipo, la
   prima volta che un suo strumento suona; la nota passa al device dello
@@ -68,7 +68,7 @@ Una song è JSON puro:
   speed: 6, bpm: 125,
   tracks: [{ name, model: 6581, volume: 1, pan: 0 }],   // model: chip dei suoi strumenti SID
   instruments: [ /* indice 0 = strumento 1 nel pattern */ ],
-  patterns: [{ rows: 64, tracks: [[cella, ...], ...] }],
+  patterns: [{ rows: 64, tracks: [[cella, ...], ...], envelopes: [ /* roll.md */ ] }],
   orders: [0, 1, 0, 2],
   restart: 0,
 }
@@ -224,6 +224,10 @@ scorciatoie usano combinazioni sicure.
   fa, per nome; si scrive qualche lettera (anche in italiano), frecce e
   Invio. L'elenco è in `src/ui/commands.js` e si costruisce all'apertura, così
   segue device e demo.
+* **Piano roll** (pulsante Roll): una traccia del pattern come note su una
+  tastiera, con una corsia per il volume delle note o per un inviluppo, cioè
+  uno slider della traccia o dello strumento disegnato lungo il pattern, che
+  il motore segue mentre suona. Tutto in [roll.md](roll.md).
 * **Brani** (pulsante Songs…): i brani salvati nel browser e i demo in due
   schede, con un campo di ricerca su titolo, stile, genere e BPM; i demo
   sono raggruppati per stile (`style` in `src/demos/index.js`). Frecce per

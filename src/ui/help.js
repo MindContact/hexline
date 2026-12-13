@@ -31,6 +31,16 @@ export const KEYS = [
   ['F1', 'this help'],
 ];
 
+export const ROLL_KEYS = [
+  ['Click', 'a new note with the current instrument; drag on to make it longer'],
+  ['Drag a note / its end', 'move it in time and pitch / change its length'],
+  ['Right click, Del', 'delete the note'],
+  ['Wheel / Shift+wheel', 'scroll in pitch / in time'],
+  ['← →', 'another track'],
+  ['Lane: Note volume', 'drag over the notes to write their volume column'],
+  ['Lane: an envelope', 'click adds a point, drag moves it, right click deletes it'],
+];
+
 export const TEXT_KEYS = [
   ['Ctrl+Enter', 'play the song from the pattern under the caret'],
   ['Ctrl+Shift+Enter', 'loop the pattern under the caret'],
@@ -90,6 +100,9 @@ export class Help {
       el('p', { className: 'hint', textContent: `A command letter and two hex digits. ${HOST_COMMANDS.split('').join(' ')} are played by Hexline; the other letters belong to the device of the instrument.` }),
       table(EFFECTS),
       el('h3', { textContent: 'Commands of the devices' }), table(devices),
+      el('h3', { textContent: 'Piano roll and envelopes' }),
+      el('p', { className: 'hint', textContent: 'The Roll button shows one track of the pattern as notes on a keyboard grid. The lane under it holds the notes\' volume or an envelope: a slider of the track or of the current instrument drawn over the pattern, which the song follows while it plays.' }),
+      table(ROLL_KEYS),
       el('h3', { textContent: 'Text view' }),
       el('p', { className: 'hint', textContent: 'The Text button shows the patterns as text, one line per track; what is typed is applied to the song as soon as it reads without errors.' }),
       table(TEXT_KEYS), table(language),

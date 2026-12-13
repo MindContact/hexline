@@ -346,6 +346,11 @@ export function applyText(song, text) {
     for (const [t, track] of pat.tracks) {
       for (let r = 0; r < pat.rows; r++) if (track.cells[r]) fresh.tracks[t][r] = track.cells[r];
     }
+    // The text does not write envelopes: the pattern keeps the ones it had.
+    const before = out.patterns[pat.index];
+    if (before && before.envelopes) {
+      fresh.envelopes = before.envelopes.map((env) => ({ ...env, points: env.points.filter((p) => p[0] < pat.rows) }));
+    }
     out.patterns[pat.index] = fresh;
   }
   if (parsed.orders) out.orders = parsed.orders.map((o) => o.n);

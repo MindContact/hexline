@@ -3,6 +3,7 @@
 //
 // A cell is [note, instrument, volume, effect, param]; -1 means empty.
 
+import { fixEnvelopes } from './envelopes.js';
 import { DEFAULT_DEVICE, getDevice, createInstrument, createEffect, getEffect } from '../devices/index.js';
 
 export const FORMAT = 'hexline';
@@ -133,7 +134,7 @@ export function migrateSong(song) {
     while (sends.length < out.sends.length) sends.push(0);
     t.sends = sends;
   }
-  return out;
+  return fixEnvelopes(out);
 }
 
 // A cell as the pattern editor shows it: 'C-4 01 40 A0F', dots for empty.

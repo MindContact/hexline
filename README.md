@@ -4,12 +4,17 @@ Music tracker for the browser in the FastTracker 2 style. The instruments
 are the Commodore 64 SID, emulated by
 [sidicio](https://github.com/MindContact/sidicio), a sampler, the AY/YM
 chip, a theremin, a pad, a drum kit, a tonewheel organ and a virtual analog
-polysynth: each synth is a library of its own in `lib/`. Each track is one
+polysynth: each synth is a plugin, a library of its own in `lib/` with its
+sound engine and its editor, usable outside Hexline too. Each track is one
 monophonic channel; each instrument names the synth that plays it.
 
 Patterns are written in the grid, from the keyboard, or as text: the **Text**
 button shows the song in a small pattern language, one line per track
 ([docs/text.md](docs/text.md), Italian).
+
+The **Roll** button shows a track as a piano roll: notes to draw, move and
+stretch, their volume, and envelopes that move any slider of the track or of
+an instrument along the pattern ([docs/roll.md](docs/roll.md), Italian).
 
 `Ctrl+K` opens a command panel with everything by name, `F1` the help; the
 line at the top describes what is under the cursor.

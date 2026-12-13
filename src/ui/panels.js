@@ -49,6 +49,7 @@ export class Panels {
     markMappable($('master'), { kind: 'master' });
     click('btn-follow', () => { app.follow = !app.follow; app.render(); });
     click('btn-text', () => app.textView.toggle());
+    click('btn-roll', () => app.rollView.toggle());
     click('btn-commands', () => app.commands.toggle());
     click('btn-help', () => app.help.open());
     click('btn-about', () => app.about.open());

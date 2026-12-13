@@ -10,6 +10,7 @@
 // Pure computation: runs in the AudioWorklet and in Node (tests, WAV export).
 
 import { EMPTY, NOTE, INST, VOL, FX, PARAM, NOTE_OFF, MIDI_OFFSET, MAX_VOLUME, fxChar } from './song.js';
+import { patternEnvelopes, envelopeValue } from './envelopes.js';
 import { createDevice, getDevice, getEffect, DEFAULT_DEVICE, HOST_COMMANDS } from '../devices/index.js';
 
 const CHUNK = 1024;
@@ -90,6 +91,10 @@ export class Engine {
     this.masterFx = [];
     this.jam = [];
     this.jamClock = 0;
+    // Values moved by envelopes: what the song had, to put back on stop,
+    // and what was set last, not to set it again every tick.
+    this.envSaved = new Map();
+    this.envLast = new Map();
     this.updateTickLength();
   }
 
@@ -140,6 +145,9 @@ export class Engine {
   // Takes a new version of the song (after an edit) without stopping.
   setSong(song) {
     this.song = song;
+    // A fresh song carries its own values: nothing to put back.
+    this.envSaved.clear();
+    this.envLast.clear();
     const tracks = song.tracks;
     for (let i = 0; i < tracks.length; i++) {
       if (!this.channels[i]) this.channels[i] = createChannel();
@@ -186,11 +194,41 @@ export class Engine {
 
   stop() {
     this.playing = false;
+    this.restoreEnvelopes();
     for (const ch of this.channels) {
       for (const device of Object.values(ch.devices)) device.noteOff();
       ch.fx = EMPTY;
       ch.delayed = null;
     }
+  }
+
+  // The pattern's envelopes at this tick: each sets its value in the song,
+  // as a slider would.
+  applyEnvelopes() {
+    const list = patternEnvelopes(this.currentPattern());
+    if (!list.length) return;
+    const pos = this.row + this.tick / this.speed;
+    for (const env of list) {
+      const value = envelopeValue(env, pos);
+      if (value === null) continue;
+      const key = env.path.join('/');
+      if (this.envLast.get(key) === value) continue;
+      if (!this.envSaved.has(key)) {
+        let obj = this.song;
+        for (const k of env.path) obj = obj === undefined || obj === null ? undefined : obj[k];
+        if (typeof obj !== 'number') continue;
+        this.envSaved.set(key, { path: env.path, value: obj });
+      }
+      this.envLast.set(key, value);
+      this.setValue(env.path, value);
+    }
+  }
+
+  // Playback over: the values the envelopes moved go back to the song's.
+  restoreEnvelopes() {
+    for (const { path, value } of this.envSaved.values()) this.setValue(path, value);
+    this.envSaved.clear();
+    this.envLast.clear();
   }
 
   // Silence now, whatever the devices do: stop, then throw away every synth
@@ -455,6 +493,7 @@ export class Engine {
 
   clockTick() {
     if (this.playing && this.song) {
+      this.applyEnvelopes();
       if (this.tick === 0) this.readRow();
       for (const ch of this.channels) {
         if (this.tick > 0) this.tickEffect(ch);

@@ -10,7 +10,9 @@ import {
 import { demoSong } from './engine/demo.js';
 import { Audio } from './audio.js';
 import { PatternView, COLUMN_COUNT } from './ui/pattern-view.js';
+import { shiftEnvelopes } from './engine/envelopes.js';
 import { Panels } from './ui/panels.js';
+import { RollView } from './ui/roll-view.js';
 import { SongBrowser } from './ui/songs.js';
 import { InstrumentEditor } from './ui/instrument-editor.js';
 import { installKeyboard } from './ui/keyboard.js';
@@ -58,6 +60,7 @@ export class App {
     this.editMode = false;
     // The text view is open in place of the grid.
     this.textMode = false;
+    this.rollMode = false;
     this.follow = true;
     this.playing = false;
     this.playPos = null;
@@ -78,6 +81,7 @@ export class App {
     this.midi = new Midi(this);
     this.midiPanel = new MidiPanel(this, document.getElementById('midi-dialog'));
     this.textView = new TextView(this, document.getElementById('center'));
+    this.rollView = new RollView(this, document.getElementById('center'));
     this.commands = new Commands(this, document.getElementById('commands-dialog'));
     this.songs = new SongBrowser(this, document.getElementById('songs-dialog'));
     this.help = new Help(document.getElementById('help-dialog'));
@@ -575,6 +579,7 @@ export class App {
         while (t.length < rows) t.push(emptyCell());
         t.length = rows;
       }
+      for (const env of pat.envelopes || []) env.points = env.points.filter((p) => p[0] < rows);
       pat.rows = rows;
     });
   }
@@ -594,6 +599,7 @@ export class App {
     this.editSong((song) => {
       song.tracks.splice(this.track, 1);
       for (const p of song.patterns) p.tracks.splice(this.track, 1);
+      shiftEnvelopes(song, 'tracks', this.track);
       this.muted.splice(this.track, 1);
     });
     this.audio.setMuted(this.muted);
@@ -624,6 +630,7 @@ export class App {
     // Later instruments shift down one number, so patterns follow them.
     this.editSong((song) => {
       song.instruments.splice(n - 1, 1);
+      shiftEnvelopes(song, 'instruments', n - 1);
       for (const p of song.patterns) {
         for (const t of p.tracks) {
           for (const cell of t) {
@@ -804,6 +811,11 @@ export class App {
       if (!this.song) return;
       // In the text view the help line belongs to the token under the caret.
       if (this.textMode) return;
+      // The piano roll draws itself and describes what the mouse is on.
+      if (this.rollMode) {
+        this.rollView.draw();
+        return;
+      }
       this.view.draw(this.viewState());
       const cell = this.cell();
       const n = cell[INST] !== EMPTY ? cell[INST] : this.inst;
@@ -822,8 +834,9 @@ export class App {
   // Redraws the pattern and refreshes every panel.
   render() {
     // Note keys must not write into a grid that is not on screen.
-    if (this.textMode) this.editMode = false;
+    if (this.textMode || this.rollMode) this.editMode = false;
     this.textView.update();
+    this.rollView.update();
     this.draw();
     this.panels.update();
     this.instrumentEditor.update();

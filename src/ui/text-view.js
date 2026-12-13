@@ -88,6 +88,7 @@ export class TextView {
   }
 
   toggle() {
+    if (!this.visible && this.app.rollMode) this.app.rollView.toggle();
     this.visible = !this.visible;
     this.root.hidden = !this.visible;
     this.app.textMode = this.visible;
