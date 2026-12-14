@@ -3,22 +3,22 @@
 	url = https://github.com/MindContact/sidicio.git
 [submodule "lib/ottomila"]
 	path = lib/ottomila
-	url = ../ottomila
+	url = https://github.com/MindContact/ottomila.git
 [submodule "lib/campione"]
 	path = lib/campione
-	url = ../campione
+	url = https://github.com/MindContact/campione.git
 [submodule "lib/ayemme"]
 	path = lib/ayemme
-	url = ../ayemme
+	url = https://github.com/MindContact/ayemme.git
 [submodule "lib/eterofono"]
 	path = lib/eterofono
-	url = ../eterofono
+	url = https://github.com/MindContact/eterofono.git
 [submodule "lib/tappeto"]
 	path = lib/tappeto
-	url = ../tappeto
+	url = https://github.com/MindContact/tappeto.git
 [submodule "lib/tamburo"]
 	path = lib/tamburo
-	url = ../tamburo
+	url = https://github.com/MindContact/tamburo.git
 [submodule "lib/ruotafonica"]
 	path = lib/ruotafonica
-	url = ../ruotafonica
+	url = https://github.com/MindContact/ruotafonica.git
